@@ -1,0 +1,65 @@
+name: Setpiece
+options:
+  bundleIdPrefix: dev.layoutkeeper
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "15.0"
+targets:
+  Setpiece:
+    type: application
+    platform: macOS
+    sources: [Setpiece]
+    info:
+      path: Setpiece/Info.plist
+      properties:
+        CFBundleDisplayName: Setpiece
+        # Raise the build number with each release: when several builds share the bundle
+        # ID, Launch Services (and so Shortcuts and Siri) use the highest one.
+        CFBundleShortVersionString: "1.1"
+        CFBundleVersion: "2"
+        LSUIElement: true
+        LSMinimumSystemVersion: "15.0"
+        NSAppleEventsUsageDescription: Setpiece reads and reopens Safari, Chrome, Brave, Edge and Arc tabs, Arc spaces and Finder folders so a scene brings back what you had open, and turns the Dock's auto-hide on or off through System Events when you ask it to.
+        CFBundleURLTypes:
+          # The bundle ID keeps the old name so settings, saved scenes and the
+          # Accessibility grant carry over; layoutkeeper:// links keep working.
+          - CFBundleURLName: dev.layoutkeeper.LayoutKeeper
+            CFBundleURLSchemes: [setpiece, layoutkeeper]
+    entitlements:
+      path: Setpiece/Setpiece.entitlements
+      # Not sandboxed: AX control of other apps needs that. The hardened runtime
+      # blocks Apple Events (browser tabs) without this entitlement.
+      properties:
+        com.apple.security.automation.apple-events: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.layoutkeeper.LayoutKeeper
+        ENABLE_HARDENED_RUNTIME: YES
+        # A certificate-based signature gives a stable identity, so the Accessibility
+        # grant survives rebuilds. Ad-hoc ("-") builds lose it every time.
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "Apple Development"
+  SetpieceTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [SetpieceTests]
+    dependencies:
+      - target: Setpiece
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: dev.layoutkeeper.LayoutKeeperTests
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Setpiece.app/Contents/MacOS/Setpiece"
+schemes:
+  Setpiece:
+    build:
+      targets:
+        Setpiece: all
+        SetpieceTests: [test]
+    test:
+      targets: [SetpieceTests]
