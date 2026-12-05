@@ -1199,6 +1199,32 @@ struct SceneBarMotionTests {
     }
 }
 
+@Suite("Scene bar over full-screen apps")
+struct FullScreenWindowsTests {
+    // Window-server coordinates (top-left origin): a 1800×1169 display with a 39 pt
+    // menu bar, and a second display to its right.
+    private let display = CGRect(x: 0, y: 0, width: 1800, height: 1169)
+    private let right = CGRect(x: 1800, y: 0, width: 2560, height: 1440)
+
+    @Test func fullScreenWindowSpansWithOrWithoutTheMenuBarStrip() {
+        #expect(FullScreenWindows.spans(CGRect(x: 0, y: 39, width: 1800, height: 1130), display: display))
+        #expect(FullScreenWindows.spans(CGRect(x: 0, y: 0, width: 1800, height: 1169), display: display))
+    }
+
+    @Test func ordinaryWindowsDoNotSpan() {
+        // Narrower, stopping above the Dock, or only a strip along the bottom.
+        #expect(!FullScreenWindows.spans(CGRect(x: 104, y: 39, width: 1588, height: 1056), display: display))
+        #expect(!FullScreenWindows.spans(CGRect(x: 0, y: 39, width: 1800, height: 1050), display: display))
+        #expect(!FullScreenWindows.spans(CGRect(x: 0, y: 1100, width: 1800, height: 69), display: display))
+    }
+
+    @Test func spanningIsPerDisplay() {
+        let fullOnRight = CGRect(x: 1800, y: 25, width: 2560, height: 1415)
+        #expect(FullScreenWindows.spans(fullOnRight, display: right))
+        #expect(!FullScreenWindows.spans(fullOnRight, display: display))
+    }
+}
+
 @Suite("Scene bar display and Dock")
 @MainActor
 struct SceneBarDisplayTests {

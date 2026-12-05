@@ -85,6 +85,44 @@ enum SceneBarScreen {
     }
 }
 
+// MARK: Full-screen apps
+
+/// Whether an app is showing full screen on a display, so the bar can step aside as the
+/// Dock does. Setting the panel's collection behavior isn't enough: macOS still shows a
+/// background app's `.canJoinAllSpaces` panel above the Dock on a full-screen Space.
+enum FullScreenWindows {
+    /// Whether a window (window-server coordinates, top-left origin) is shaped like a
+    /// full-screen window on `display`: edge to edge across it and down to its bottom.
+    /// The top is left free, since the menu bar strip may or may not be included.
+    /// A window filled to the screen with the Dock hidden looks the same, which is why
+    /// `cover` also asks Accessibility. Pure.
+    static func spans(_ window: CGRect, display: CGRect, tolerance t: CGFloat = 2) -> Bool {
+        abs(window.minX - display.minX) <= t && abs(window.width - display.width) <= t
+            && abs(window.maxY - display.maxY) <= t && window.minY < display.midY
+    }
+
+    /// Whether a full-screen window is showing on `screen` right now: an on-screen window
+    /// spans the display, and its app reports a full-screen window with that same frame
+    /// (Accessibility only lists the windows on the current Space). Needs the
+    /// Accessibility grant; without it, false.
+    @MainActor
+    static func cover(_ screen: NSScreen) -> Bool {
+        guard AX.isTrusted,
+              let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber
+        else { return false }
+        let display = CGDisplayBounds(CGDirectDisplayID(number.uint32Value))
+        let spanning = WindowServer.onScreenWindowsByOwner().filter { spans($0.window.bounds, display: display) }
+        let byOwner = Dictionary(grouping: spanning, by: \.pid)
+        for (pid, rows) in byOwner where pid != getpid() {
+            let full = AX.application(pid).windows.filter(\.isFullScreen).compactMap(\.frame)
+            if full.contains(where: { f in rows.contains { WindowServer.close($0.window.bounds, f) } }) {
+                return true
+            }
+        }
+        return false
+    }
+}
+
 // MARK: Dock auto-hide
 
 /// The macOS Dock's position and auto-hide, as `defaults read com.apple.dock` shows them.

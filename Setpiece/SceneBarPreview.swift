@@ -291,8 +291,7 @@ private final class SceneBarPreviewPanel: NSPanel {
                    backing: .buffered, defer: true)
         isFloatingPanel = true
         level = NSWindow.Level(rawValue: barLevel.rawValue + 1)
-        // Same Spaces as the bar: not over a full-screen app.
-        collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
+        collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
         hidesOnDeactivate = false
         backgroundColor = .clear
         isOpaque = false

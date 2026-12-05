@@ -32,6 +32,8 @@ final class SceneBarPanel: NSPanel {
     private let dockOffer = DockOfferController()
     /// The mini-map shown above a hovered scene tab (`SceneBarPreview.swift`).
     private let preview: SceneBarPreviewController
+    /// The second look after a Space change (see `init`).
+    private var spaceRecheck: Task<Void, Never>?
 
     init(model: AppModel) {
         self.model = model
@@ -42,9 +44,7 @@ final class SceneBarPanel: NSPanel {
         isFloatingPanel = true
         // Above the Dock, so the Dock's reveal animation never covers it.
         level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.dockWindow)) + 1)
-        // On every desktop Space, but not over a full-screen app: like the system Dock,
-        // it stays out of the way there. (`.fullScreenAuxiliary` would show it on top.)
-        collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
+        collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
         hidesOnDeactivate = false
         backgroundColor = .clear
         isOpaque = false
@@ -70,6 +70,22 @@ final class SceneBarPanel: NSPanel {
         for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification] {
             NSWorkspace.shared.notificationCenter.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.followPointer() }
+            }
+        }
+        // Entering or leaving a full-screen app switches Space: hide or bring back the bar.
+        // Look again once the switch has settled, in case its windows were still moving.
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.reposition()
+                self.spaceRecheck?.cancel()
+                self.spaceRecheck = Task { @MainActor [weak self] in
+                    try? await Task.sleep(for: .milliseconds(600))
+                    guard !Task.isCancelled else { return }
+                    self?.reposition()
+                }
             }
         }
         track()
@@ -109,8 +125,10 @@ final class SceneBarPanel: NSPanel {
         _ = model.runningBundleIDs
         let choice = AppSettings.shared.sceneBarDisplay
         watchPointer(choice == .pointer)
+        // Out of the way of a full-screen app on its display, as the Dock is.
         guard model.trusted, !model.store.scenes.isEmpty, let host = contentView,
-              let placed = SceneBarScreen.current(choice) else {
+              let placed = SceneBarScreen.current(choice),
+              !FullScreenWindows.cover(placed.screen) else {
             orderOut(nil)
             dockOffer.barHidden()
             preview.barChanged(sceneChanged: false, visible: false)
