@@ -55,3 +55,7 @@ Windows**. See [Development](docs/development.md) for signing and running the te
 | [Automation](docs/automation.md) | Shortcuts, Siri and the `setpiece://` URL scheme |
 | [How restore works](docs/how-restore-works.md) | Window matching rules and where they live in the code |
 | [Development](docs/development.md) | Building, signing and tests |
+
+## License
+
+Setpiece is released under the [MIT License](LICENSE).
