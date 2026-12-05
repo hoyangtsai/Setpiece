@@ -42,7 +42,9 @@ final class SceneBarPanel: NSPanel {
         isFloatingPanel = true
         // Above the Dock, so the Dock's reveal animation never covers it.
         level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.dockWindow)) + 1)
-        collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
+        // On every desktop Space, but not over a full-screen app: like the system Dock,
+        // it stays out of the way there. (`.fullScreenAuxiliary` would show it on top.)
+        collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
         hidesOnDeactivate = false
         backgroundColor = .clear
         isOpaque = false
