@@ -13,7 +13,7 @@ import Testing
 /// run. A fixed name reuses the same file each run, and tests running in parallel
 /// still never share one (no test runs twice at once: none is parameterized).
 struct ThrowawayDefaults {
-    static let prefix = "dev.layoutkeeper.tests."
+    static let prefix = "dev.setpiece.tests."
 
     let name: String
     let defaults: UserDefaults
@@ -25,7 +25,7 @@ struct ThrowawayDefaults {
         defaults.removePersistentDomain(forName: name)
     }
 
-    /// "dev.layoutkeeper.tests.SettingsTests.settingsDefaultsAndStorage".
+    /// "dev.setpiece.tests.SettingsTests.settingsDefaultsAndStorage".
     static func name(owner: Any.Type, test: String) -> String {
         let function = test.split(separator: "(").first.map(String.init) ?? test
         let raw = "\(String(describing: owner)).\(function)"
@@ -5277,7 +5277,7 @@ struct ThrowawayDefaultsTests {
         // The same test gets the same name every run, so its file is reused rather
         // than a new one left behind per run (as random names did).
         let name = ThrowawayDefaults.name(owner: SettingsTests.self, test: "settingsDefaultsAndStorage()")
-        #expect(name == "dev.layoutkeeper.tests.SettingsTests.settingsDefaultsAndStorage")
+        #expect(name == "dev.setpiece.tests.SettingsTests.settingsDefaultsAndStorage")
         #expect(ThrowawayDefaults.name(owner: SettingsTests.self, test: "settingsDefaultsAndStorage()") == name)
         #expect(name != Bundle.main.bundleIdentifier && name != AppDefaults.testHostSuite)
     }
@@ -5309,9 +5309,9 @@ struct ThrowawayDefaultsTests {
     @Test func aFunctionNameBecomesASafeDomainName() {
         // `#function` is "name()" or "name(_:)"; only the name, and only letters, digits and dots.
         #expect(ThrowawayDefaults.name(owner: SettingsTests.self, test: "withSettings(test:_:)")
-                == "dev.layoutkeeper.tests.SettingsTests.withSettings")
+                == "dev.setpiece.tests.SettingsTests.withSettings")
         #expect(ThrowawayDefaults.name(owner: SettingsTests.self, test: "a b-c")
-                == "dev.layoutkeeper.tests.SettingsTests.a_b_c")
+                == "dev.setpiece.tests.SettingsTests.a_b_c")
     }
 }
 
