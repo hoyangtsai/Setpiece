@@ -820,11 +820,11 @@ struct AddAppTests {
             running("com.apple.Safari", "Safari"),
             running("md.obsidian", "Obsidian"),
             running("com.apple.dock", "Dock", regular: false),
-            running("dev.layoutkeeper", "Setpiece"),
+            running("dev.setpiece", "Setpiece"),
             running("com.figma.Desktop", "figma"),
             running("md.obsidian", "Obsidian"),          // a second copy running
             running("com.example.noname", ""),
-        ], scene: ["com.apple.Safari"], own: "dev.layoutkeeper")
+        ], scene: ["com.apple.Safari"], own: "dev.setpiece")
         #expect(choices.map(\.bundleID) == ["com.example.noname", "com.figma.Desktop", "md.obsidian"])
         #expect(choices.first?.name == "com.example.noname")   // no name: the bundle ID shows
     }
