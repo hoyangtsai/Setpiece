@@ -87,7 +87,7 @@ enum PanelAppearance: String, CaseIterable, Identifiable, Sendable {
 enum AppDefaults {
     /// The suite a test run uses: one name, emptied at each launch, so test runs don't
     /// leave a new preferences file behind every time.
-    static let testHostSuite = "dev.layoutkeeper.LayoutKeeper.TestHost"
+    static let testHostSuite = "dev.setpiece.Setpiece.TestHost"
 
     /// nil for the app's own domain (`UserDefaults.standard`).
     static func suiteName(environment: [String: String], testSuite: String = testHostSuite) -> String? {
@@ -376,7 +376,7 @@ enum NeverHiddenPolicy {
 /// when it's made; `refresh` re-applies the setting to every adopted panel.
 @MainActor
 enum PanelStyle {
-    static let identifier = NSUserInterfaceItemIdentifier("dev.layoutkeeper.panel")
+    static let identifier = NSUserInterfaceItemIdentifier("dev.setpiece.panel")
 
     static func adopt(_ panel: NSWindow) {
         panel.identifier = identifier
