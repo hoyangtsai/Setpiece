@@ -414,6 +414,8 @@ final class HeldCardController {
     private(set) var items: [HeldNotification] = []
     @ObservationIgnored private var panel: NSPanel?
     @ObservationIgnored private var autoClose: Task<Void, Never>?
+    /// Hides or brings back the card when a full-screen app comes or goes.
+    @ObservationIgnored private var spaceWatch: SpaceChangeWatcher?
     static let visibleFor: Duration = .seconds(60)
     /// Rows shown; the rest are counted.
     static let maxRows = 8
@@ -425,7 +427,14 @@ final class HeldCardController {
         let panel = self.panel ?? makePanel()
         self.panel = panel
         place(panel, below: other)
-        panel.orderFrontRegardless()
+        // Out of the way of a full-screen app on its display, and back once it's left.
+        FullScreenWindows.show(panel)
+        if spaceWatch == nil {
+            spaceWatch = SpaceChangeWatcher { [weak self] in
+                guard let self, !self.items.isEmpty, let panel = self.panel else { return }
+                FullScreenWindows.show(panel)
+            }
+        }
         autoClose?.cancel()
         autoClose = Task { [weak self] in
             try? await Task.sleep(for: Self.visibleFor)
