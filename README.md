@@ -1,5 +1,7 @@
 # Setpiece
 
+[![Test](https://github.com/hoyangtsai/Setpiece/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/hoyangtsai/Setpiece/actions/workflows/test.yml)
+
 A macOS menu bar app that saves your window layouts as **scenes** and brings them back
 with one key. Make a scene for each kind of work (Coding, Design, Writing), and
 switching to it opens its apps, puts every window back where it was, restores browser
