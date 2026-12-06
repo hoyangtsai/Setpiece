@@ -1,6 +1,6 @@
 name: Setpiece
 options:
-  bundleIdPrefix: dev.layoutkeeper
+  bundleIdPrefix: dev.setpiece
   deploymentTarget:
     macOS: "15.0"
   createIntermediateGroups: true
@@ -8,6 +8,8 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     MACOSX_DEPLOYMENT_TARGET: "15.0"
+    # Signs the app and its tests from Xcode with no command-line overrides.
+    DEVELOPMENT_TEAM: V67VK7QPN9
 targets:
   Setpiece:
     type: application
@@ -25,9 +27,8 @@ targets:
         LSMinimumSystemVersion: "15.0"
         NSAppleEventsUsageDescription: Setpiece reads and reopens Safari, Chrome, Brave, Edge and Arc tabs, Arc spaces and Finder folders so a scene brings back what you had open, and turns the Dock's auto-hide on or off through System Events when you ask it to.
         CFBundleURLTypes:
-          # The bundle ID keeps the old name so settings, saved scenes and the
-          # Accessibility grant carry over; layoutkeeper:// links keep working.
-          - CFBundleURLName: dev.layoutkeeper.LayoutKeeper
+          # layoutkeeper:// links from before the rename keep working.
+          - CFBundleURLName: dev.setpiece.Setpiece
             CFBundleURLSchemes: [setpiece, layoutkeeper]
     entitlements:
       path: Setpiece/Setpiece.entitlements
@@ -37,7 +38,7 @@ targets:
         com.apple.security.automation.apple-events: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.layoutkeeper.LayoutKeeper
+        PRODUCT_BUNDLE_IDENTIFIER: dev.setpiece.Setpiece
         ENABLE_HARDENED_RUNTIME: YES
         # A certificate-based signature gives a stable identity, so the Accessibility
         # grant survives rebuilds. Ad-hoc ("-") builds lose it every time.
@@ -52,7 +53,7 @@ targets:
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
-        PRODUCT_BUNDLE_IDENTIFIER: dev.layoutkeeper.LayoutKeeperTests
+        PRODUCT_BUNDLE_IDENTIFIER: dev.setpiece.SetpieceTests
         BUNDLE_LOADER: "$(TEST_HOST)"
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Setpiece.app/Contents/MacOS/Setpiece"
 schemes:

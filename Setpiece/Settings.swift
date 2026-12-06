@@ -2,7 +2,7 @@ import AppKit
 import Observation
 import ServiceManagement
 
-/// Every key Setpiece keeps in its defaults domain (`dev.layoutkeeper.LayoutKeeper`).
+/// Every key Setpiece keeps in its defaults domain (`dev.setpiece.Setpiece`).
 /// The raw values are what `defaults read/write` sees, so never rename one.
 enum SettingsKey: String, CaseIterable {
     /// Bool, default true: restore hides regular apps outside the scene.
