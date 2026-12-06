@@ -5376,7 +5376,7 @@ struct TestHostDataFolderTests {
     @Test func theAppKeepsItsFilesInApplicationSupport() {
         let folder = SceneStore.dataDirectory(environment: [:], applicationSupport: support,
                                               temporary: temporary, runID: "A")
-        #expect(folder.path == "/Users/me/Library/Application Support/LayoutKeeper")
+        #expect(folder.path == "/Users/me/Library/Application Support/Setpiece")
     }
 
     @Test func hostingTheTestsUsesAFreshFolderInTemporaryItems() {
