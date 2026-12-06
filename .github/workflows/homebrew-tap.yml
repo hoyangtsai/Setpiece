@@ -1,0 +1,103 @@
+name: Update Homebrew tap
+
+# When a v* release is published with Setpiece-<version>.zip attached, point the
+# setpiece cask in hoyangtsai/homebrew-app at it: set its version and sha256 and push.
+# Run it by hand (Actions › Update Homebrew tap › Run workflow) to redo a release.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to put in the tap (e.g. v1.1)
+        required: true
+
+# One at a time, so two releases can't race on the tap
+concurrency:
+  group: homebrew-tap
+  cancel-in-progress: false
+
+permissions:
+  contents: read # Read this repository's release assets
+
+jobs:
+  update-tap:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tap token
+        env:
+          TAP_TOKEN: ${{ secrets.TAP_TOKEN }}
+        run: |
+          if [ -z "$TAP_TOKEN" ]; then
+            echo "::error::Missing secret TAP_TOKEN (a PAT with write access to hoyangtsai/homebrew-app)"
+            exit 1
+          fi
+          # A push dry-run needs write access, so it fails early if the token can't push to the tap.
+          git clone --quiet --depth 1 "https://x-access-token:${TAP_TOKEN}@github.com/hoyangtsai/homebrew-app.git" "$RUNNER_TEMP/tap-check"
+          if ! git -C "$RUNNER_TEMP/tap-check" push --dry-run origin HEAD:main; then
+            echo "::error::TAP_TOKEN cannot push to hoyangtsai/homebrew-app (needs Contents: Read and write on that repository)"
+            exit 1
+          fi
+
+      - name: Determine version
+        id: ver
+        env:
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          # The version is the tag without its leading "v" (v1.1 -> 1.1)
+          VERSION="${TAG#v}"
+          if ! [[ "$TAG" == v* && "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]]; then
+            echo "::error::Tag '$TAG' is not of the form vMAJOR.MINOR or vMAJOR.MINOR.PATCH (e.g. v1.1)"
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Version: $VERSION"
+
+      - name: Download the release zip
+        id: zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          ZIP="Setpiece-$VERSION.zip"
+          # The asset can still be uploading just after the release is published
+          for attempt in 1 2 3 4 5 6; do
+            if gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ZIP" --dir dist --clobber; then
+              break
+            fi
+            if [ "$attempt" = 6 ]; then
+              echo "::error::Release $TAG has no asset named $ZIP"
+              exit 1
+            fi
+            sleep 10
+          done
+          SHA=$(sha256sum "dist/$ZIP" | cut -d' ' -f1)
+          echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
+          echo "sha256($ZIP) = $SHA"
+
+      - name: Update Homebrew tap
+        env:
+          TAP_TOKEN: ${{ secrets.TAP_TOKEN }}
+          VERSION: ${{ steps.ver.outputs.version }}
+          SHA: ${{ steps.zip.outputs.sha256 }}
+        run: |
+          git clone "https://x-access-token:${TAP_TOKEN}@github.com/hoyangtsai/homebrew-app.git" tap
+          scripts/update-cask.sh tap/Casks/setpiece.rb "$VERSION" "$SHA"
+          cd tap
+          if git diff --quiet; then
+            echo "The tap already has setpiece $VERSION with this sha256; nothing to push."
+            exit 0
+          fi
+          git diff
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/setpiece.rb
+          git commit -m "setpiece $VERSION"
+          git push origin HEAD:main
