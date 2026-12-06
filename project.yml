@@ -27,9 +27,8 @@ targets:
         LSMinimumSystemVersion: "15.0"
         NSAppleEventsUsageDescription: Setpiece reads and reopens Safari, Chrome, Brave, Edge and Arc tabs, Arc spaces and Finder folders so a scene brings back what you had open, and turns the Dock's auto-hide on or off through System Events when you ask it to.
         CFBundleURLTypes:
-          # layoutkeeper:// links from before the rename keep working.
           - CFBundleURLName: dev.setpiece.Setpiece
-            CFBundleURLSchemes: [setpiece, layoutkeeper]
+            CFBundleURLSchemes: [setpiece]
     entitlements:
       path: Setpiece/Setpiece.entitlements
       # Not sandboxed: AX control of other apps needs that. The hardened runtime

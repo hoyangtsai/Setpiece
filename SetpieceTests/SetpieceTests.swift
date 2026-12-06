@@ -2471,7 +2471,6 @@ struct OpenItemsTests {
         #expect(OpenItemsPolicy.item(from: "") == nil)
         #expect(OpenItemsPolicy.item(from: "just words") == nil)
         #expect(OpenItemsPolicy.item(from: "setpiece://restore?name=Work") == nil)   // would start another action
-        #expect(OpenItemsPolicy.item(from: "layoutkeeper://restore?name=Work") == nil)   // the old scheme too
     }
 
     @Test func addingSkipsDuplicatesAndRemovingMatchesTheSameItem() {
@@ -5398,7 +5397,7 @@ struct TestHostDataFolderTests {
     @Test func thisTestRunNeverTouchesTheRealScenes() {
         // These tests run inside the app as its test host: everything it reads and
         // writes must be in the throwaway folder, not ~/Library/Application Support.
-        let real = URL.applicationSupportDirectory.appending(path: "LayoutKeeper", directoryHint: .isDirectory)
+        let real = URL.applicationSupportDirectory.appending(path: "Setpiece", directoryHint: .isDirectory)
         let folder = SceneStore.dataDirectory
         #expect(folder.standardizedFileURL != real.standardizedFileURL)
         #expect(folder.standardizedFileURL.path.hasPrefix(URL.temporaryDirectory.standardizedFileURL.path))

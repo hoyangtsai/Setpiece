@@ -26,7 +26,6 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>setpiece</string>
-				<string>layoutkeeper</string>
 			</array>
 		</dict>
 	</array>

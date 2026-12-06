@@ -11,11 +11,11 @@ xcodebuild -scheme Setpiece -destination 'platform=macOS' test
 The tests run inside the app (it's their host), so the app's launch code runs too. While
 it's hosting tests, Setpiece keeps its files (scenes, suggestions, held notifications,
 `last-run.json`) in a new `Setpiece-TestHost-…` folder in the temporary directory for
-each run, never in `~/Library/Application Support/LayoutKeeper`, so a test run starts with
+each run, never in `~/Library/Application Support/Setpiece`, so a test run starts with
 no scenes and leaves yours alone. macOS clears old temporary folders by itself. Its
 settings (the active scene, Hide Other Apps, shortcuts…) go to a separate defaults suite,
-`dev.layoutkeeper.LayoutKeeper.TestHost`, emptied at each launch, never to
-`dev.layoutkeeper.LayoutKeeper`, so a test run starts from default settings and leaves
+`dev.setpiece.Setpiece.TestHost`, emptied at each launch, never to
+`dev.setpiece.Setpiece`, so a test run starts from default settings and leaves
 yours alone.
 
 The app is signed with an "Apple Development" certificate so its Accessibility grant

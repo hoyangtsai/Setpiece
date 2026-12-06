@@ -51,7 +51,7 @@ ones saved for it. The status line says "Learned Work's layout"; nothing else sh
   Now, automatic tidying), and for 2 s after, are ignored.
 
 Turning it off stops watching moves at once; turning it on (in Settings or with
-`defaults write dev.layoutkeeper.LayoutKeeper learnLayouts -bool YES`) starts at once.
+`defaults write dev.setpiece.Setpiece learnLayouts -bool YES`) starts at once.
 
 ## Adjust Layout
 

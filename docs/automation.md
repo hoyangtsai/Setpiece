@@ -37,7 +37,7 @@ link saves the scene and marks it asleep but hides its apps instead of quitting 
 `display-changed`) into a scene set to Quit hides the other scenes' apps instead.
 The menu bar status and `last-run.json` (`notes`, and `sleep.leftRunning`) say
 the apps were left running and where to turn the switch on
-(`defaults write dev.layoutkeeper.LayoutKeeper linksMayQuitApps -bool YES` works too).
+(`defaults write dev.setpiece.Setpiece linksMayQuitApps -bool YES` works too).
 Setpiece's own menu, scene bar, hotkeys and switcher, a scene's schedule and
 display trigger, and the Shortcuts actions (Switch to Scene, Sleep Scene…) aren't
 links and always quit as asked; a shortcut that opens a `setpiece://` URL is a link.

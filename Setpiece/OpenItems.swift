@@ -64,7 +64,7 @@ enum OpenItemsPolicy {
             return URL(filePath: home + s.dropFirst()).standardizedFileURL
         }
         if let url = URL(string: s), let scheme = url.scheme?.lowercased() {
-            if ["setpiece", "layoutkeeper"].contains(scheme) { return nil }   // own links (old scheme still works)
+            if scheme == "setpiece" { return nil }
             if url.isFileURL { return url.standardizedFileURL }
             // "localhost:3000" parses with scheme "localhost": only "scheme://…" and
             // the few schemes without slashes count as a URL.

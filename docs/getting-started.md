@@ -22,5 +22,5 @@ launches (people who used Setpiece before the tour existed) never gets it at lau
 it's marked done for them straight away, so it stays away even if they later delete
 every scene. Replay it any time with **Show Tour…** in the menu bar menu, the
 **Show Tour…** button in Settings › General, or `open 'setpiece://tour'`.
-`defaults delete dev.layoutkeeper.LayoutKeeper onboardingCompleted` brings back the
+`defaults delete dev.setpiece.Setpiece onboardingCompleted` brings back the
 first-run behavior (it opens at the next launch if there are no scenes).

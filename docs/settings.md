@@ -16,7 +16,7 @@
   [Changing the keys](switching.md#changing-the-keys). **Use Caps Lock as Hyper (⌃⌥⇧⌘)**; see
   [Caps Lock as Hyper](switching.md#caps-lock-as-hyper).
 
-Settings live in the `dev.layoutkeeper.LayoutKeeper` defaults domain and are read at
+Settings live in the `dev.setpiece.Setpiece` defaults domain and are read at
 each restore, so `defaults` works too:
 
 | Key | Type | Default |
@@ -44,9 +44,9 @@ Choosing in Settings writes both `exitPolicy` and `hideOtherApps` (`NO` only for
 Alone). Once `exitPolicy` is set, it wins over `hideOtherApps`.
 
 ```sh
-defaults read dev.layoutkeeper.LayoutKeeper
-defaults write dev.layoutkeeper.LayoutKeeper neverHiddenApps -array com.apple.Music
-defaults write dev.layoutkeeper.LayoutKeeper shortcuts -dict switcher opt+50
+defaults read dev.setpiece.Setpiece
+defaults write dev.setpiece.Setpiece neverHiddenApps -array com.apple.Music
+defaults write dev.setpiece.Setpiece shortcuts -dict switcher opt+50
 ```
 
 Launch at login isn't a defaults key: macOS keeps it, under Login Items.
