@@ -2,7 +2,7 @@ import AppKit
 import OSLog
 import SwiftUI
 
-private let watchLog = Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "activity")
+private let watchLog = Logger(subsystem: "dev.setpiece.Setpiece", category: "activity")
 
 /// What `setpiece://watch` and `setpiece://suggest` write to last-run.json.
 struct WatchReport: Codable, Equatable {

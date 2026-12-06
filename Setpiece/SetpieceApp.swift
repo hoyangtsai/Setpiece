@@ -2,7 +2,7 @@ import AppIntents
 import OSLog
 import SwiftUI
 
-private let hotKeyLog = Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "hotkeys")
+private let hotKeyLog = Logger(subsystem: "dev.setpiece.Setpiece", category: "hotkeys")
 
 /// Started from `main.swift` (unless this process is only the Hyper key's watchdog).
 struct SetpieceApp: App {
@@ -666,7 +666,7 @@ final class AppModel {
         do {
             try layoutUndos.save(to: LayoutUndoHistory.defaultURL)
         } catch {
-            Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "store")
+            Logger(subsystem: "dev.setpiece.Setpiece", category: "store")
                 .error("undo history save failed: \(error)")
         }
     }

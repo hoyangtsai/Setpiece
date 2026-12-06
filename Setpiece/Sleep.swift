@@ -3,7 +3,7 @@ import Darwin
 import OSLog
 import SwiftUI
 
-private let sleepLog = Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "sleep")
+private let sleepLog = Logger(subsystem: "dev.setpiece.Setpiece", category: "sleep")
 
 /// What a sleeping scene had open when it was put to sleep. Restoring the
 /// scene (waking it) relaunches these apps and puts back these windows, tabs

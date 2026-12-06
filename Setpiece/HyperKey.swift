@@ -4,7 +4,7 @@ import Carbon.HIToolbox
 import OSLog
 import Observation
 
-private let hyperLog = Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "hyperkey")
+private let hyperLog = Logger(subsystem: "dev.setpiece.Setpiece", category: "hyperkey")
 
 /// Caps Lock as a Hyper key (⌃⌥⇧⌘), the safe way:
 ///

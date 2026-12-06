@@ -2,7 +2,7 @@ import AppKit
 import OSLog
 import SwiftUI
 
-private let switcherLog = Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "switcher")
+private let switcherLog = Logger(subsystem: "dev.setpiece.Setpiece", category: "switcher")
 
 /// Which scene the ⌃Tab switcher has selected. Opens on the scene after the
 /// active one (before it for ⌃⇧Tab), so a quick ⌃Tab moves one tab along the

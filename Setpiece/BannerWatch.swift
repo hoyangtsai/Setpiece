@@ -3,7 +3,7 @@ import ApplicationServices
 import OSLog
 import SwiftUI
 
-private let bannerLog = Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "notifications")
+private let bannerLog = Logger(subsystem: "dev.setpiece.Setpiece", category: "notifications")
 
 // MARK: What a banner says
 

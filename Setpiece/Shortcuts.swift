@@ -1,7 +1,7 @@
 import Foundation
 import OSLog
 
-private let shortcutLog = Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "shortcuts")
+private let shortcutLog = Logger(subsystem: "dev.setpiece.Setpiece", category: "shortcuts")
 
 /// Coming back to a scene: switching in from another scene (or none), or waking
 /// it. Re-tidying the scene you're already in isn't. Notes and on-the-way-in

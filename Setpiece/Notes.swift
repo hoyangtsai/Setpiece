@@ -2,7 +2,7 @@ import AppKit
 import OSLog
 import SwiftUI
 
-private let noteLog = Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "notes")
+private let noteLog = Logger(subsystem: "dev.setpiece.Setpiece", category: "notes")
 
 /// A note left on a scene for when you come back to it.
 struct SceneNote: Codable, Equatable, Sendable {

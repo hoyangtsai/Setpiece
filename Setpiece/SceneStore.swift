@@ -65,7 +65,7 @@ final class SceneStore {
             // Keep the unreadable file instead of overwriting it on the next save.
             let backup = url.deletingPathExtension().appendingPathExtension("unreadable.json")
             try? FileManager.default.moveItem(at: url, to: backup)
-            Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "store")
+            Logger(subsystem: "dev.setpiece.Setpiece", category: "store")
                 .error("store unreadable, moved to \(backup.path, privacy: .public): \(error)")
         }
     }
@@ -87,7 +87,7 @@ final class SceneStore {
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
             try encoder.encode(scenes).write(to: url, options: .atomic)
         } catch {
-            Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "store")
+            Logger(subsystem: "dev.setpiece.Setpiece", category: "store")
                 .error("save failed: \(error)")
         }
     }

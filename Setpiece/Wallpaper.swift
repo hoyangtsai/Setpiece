@@ -1,7 +1,7 @@
 import AppKit
 import OSLog
 
-private let wallpaperLog = Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "wallpaper")
+private let wallpaperLog = Logger(subsystem: "dev.setpiece.Setpiece", category: "wallpaper")
 
 /// One display's wallpaper as saved with a scene: a picture file and how it's drawn.
 struct DisplayWallpaper: Codable, Equatable, Sendable {
