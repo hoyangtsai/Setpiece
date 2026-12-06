@@ -32,7 +32,26 @@ tabs and Finder folders, and hides everything else.
 - Accessibility permission, to move other apps' windows. Setpiece isn't sandboxed,
   because window control doesn't work in the sandbox.
 
-## Getting started
+## Install
+
+Install with [Homebrew](https://brew.sh) (Apple silicon Macs):
+
+```sh
+brew install --cask hoyangtsai/app/setpiece
+```
+
+Or download `Setpiece-<version>.zip` from the
+[latest release](https://github.com/hoyangtsai/Setpiece/releases/latest) and move
+`Setpiece.app` to Applications.
+
+Setpiece isn't notarized by Apple yet, so macOS blocks it the first time you open it.
+Open it once, then go to **System Settings › Privacy & Security** and click
+**Open Anyway** next to the message about Setpiece. You only need to do this once.
+
+Then choose **Grant Accessibility Access…** in Setpiece's menu bar menu, and a short
+tour walks you through your first scene.
+
+## Build from source
 
 ```sh
 xcodegen generate
