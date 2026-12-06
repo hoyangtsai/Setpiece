@@ -2,7 +2,7 @@ import AppKit
 import CoreGraphics
 import OSLog
 
-private let log = Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "browsers")
+private let log = Logger(subsystem: "dev.setpiece.Setpiece", category: "browsers")
 
 /// A browser window's tabs as saved: their URLs in order, and which one was showing.
 struct BrowserTabs: Codable, Equatable, Sendable {

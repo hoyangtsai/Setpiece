@@ -146,6 +146,8 @@ final class LayoutUpdatedCardController {
     private var policy = LayoutUpdatedCardPolicy()
     private var panel: NSPanel?
     private var timer: Task<Void, Never>?
+    /// Hides or brings back the card when a full-screen app comes or goes.
+    private var spaceWatch: SpaceChangeWatcher?
     /// Keep the Layout from Before on the card's scene.
     var onKeep: ((UUID) -> Void)?
     private let enabled = !OnboardingPolicy.isTestHost(ProcessInfo.processInfo.environment)
@@ -206,12 +208,20 @@ final class LayoutUpdatedCardController {
                 panel.animator().alphaValue = 1
             }
         } else {
+            // Out of the way of a full-screen app on its display, and back once it's left.
+            if spaceWatch == nil {
+                spaceWatch = SpaceChangeWatcher { [weak self] in
+                    guard let self, self.isShowing, let panel = self.panel else { return }
+                    panel.alphaValue = 1
+                    FullScreenWindows.show(panel)
+                }
+            }
             if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
                 panel.alphaValue = 1
-                panel.orderFrontRegardless()
+                FullScreenWindows.show(panel)
             } else {
                 panel.alphaValue = 0
-                panel.orderFrontRegardless()
+                FullScreenWindows.show(panel)
                 NSAnimationContext.runAnimationGroup { context in
                     context.duration = 0.2
                     panel.animator().alphaValue = 1

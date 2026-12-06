@@ -2,7 +2,7 @@ import AppKit
 import OSLog
 import SwiftUI
 
-private let watchLog = Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "activity")
+private let watchLog = Logger(subsystem: "dev.setpiece.Setpiece", category: "activity")
 
 /// What `setpiece://watch` and `setpiece://suggest` write to last-run.json.
 struct WatchReport: Codable, Equatable {
@@ -387,6 +387,8 @@ final class SuggestionCardController {
     @ObservationIgnored private var panel: NSPanel?
     @ObservationIgnored private var onAnswer: ((ActivityPolicy.Answer) -> Void)?
     @ObservationIgnored private var autoClose: Task<Void, Never>?
+    /// Hides or brings back the card when a full-screen app comes or goes.
+    @ObservationIgnored private var spaceWatch: SpaceChangeWatcher?
     static let visibleFor: Duration = .seconds(45)
 
     var isShowing: Bool { suggestion != nil }
@@ -400,7 +402,14 @@ final class SuggestionCardController {
         let panel = self.panel ?? makePanel()
         self.panel = panel
         place(panel)
-        panel.orderFrontRegardless()
+        // Out of the way of a full-screen app on its display, and back once it's left.
+        FullScreenWindows.show(panel)
+        if spaceWatch == nil {
+            spaceWatch = SpaceChangeWatcher { [weak self] in
+                guard let self, self.isShowing, let panel = self.panel else { return }
+                FullScreenWindows.show(panel)
+            }
+        }
         autoClose = Task { [weak self] in
             try? await Task.sleep(for: Self.visibleFor)
             guard !Task.isCancelled else { return }

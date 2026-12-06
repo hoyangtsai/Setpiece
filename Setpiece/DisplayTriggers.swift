@@ -1,7 +1,7 @@
 import AppKit
 import OSLog
 
-private let triggerLog = Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "triggers")
+private let triggerLog = Logger(subsystem: "dev.setpiece.Setpiece", category: "triggers")
 
 /// Restore a scene when a given display connects or disconnects.
 struct DisplayTrigger: Codable, Equatable, Sendable {

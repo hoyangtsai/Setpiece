@@ -1,7 +1,7 @@
 import AppKit
 import OSLog
 
-private let log = Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "engine")
+private let log = Logger(subsystem: "dev.setpiece.Setpiece", category: "engine")
 
 @MainActor
 final class LayoutEngine {

@@ -3,7 +3,7 @@ import ApplicationServices
 import CoreGraphics
 import OSLog
 
-private let log = Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "arrange")
+private let log = Logger(subsystem: "dev.setpiece.Setpiece", category: "arrange")
 
 // MARK: Model
 

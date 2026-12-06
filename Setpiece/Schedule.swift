@@ -2,7 +2,7 @@ import AppKit
 import OSLog
 import SwiftUI
 
-private let scheduleLog = Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "schedule")
+private let scheduleLog = Logger(subsystem: "dev.setpiece.Setpiece", category: "schedule")
 
 /// A day of the week, saved as "mon", "tue", … (the same words the URL takes).
 enum Weekday: String, Codable, CaseIterable, Comparable, Sendable {

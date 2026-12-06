@@ -2,7 +2,7 @@ import AppKit
 import OSLog
 import SwiftUI
 
-private let noteLog = Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "notes")
+private let noteLog = Logger(subsystem: "dev.setpiece.Setpiece", category: "notes")
 
 /// A note left on a scene for when you come back to it.
 struct SceneNote: Codable, Equatable, Sendable {
@@ -48,6 +48,8 @@ final class NoteCardController {
     @ObservationIgnored private var panel: NSPanel?
     @ObservationIgnored private var onDone: (() -> Void)?
     @ObservationIgnored private var autoClose: Task<Void, Never>?
+    /// Hides or brings back the card when a full-screen app comes or goes.
+    @ObservationIgnored private var spaceWatch: SpaceChangeWatcher?
     static let visibleFor: Duration = .seconds(60)
 
     var isShowing: Bool { note != nil }
@@ -62,7 +64,14 @@ final class NoteCardController {
         let panel = self.panel ?? makePanel()
         self.panel = panel
         place(panel)
-        panel.orderFrontRegardless()
+        // Out of the way of a full-screen app on its display, and back once it's left.
+        FullScreenWindows.show(panel)
+        if spaceWatch == nil {
+            spaceWatch = SpaceChangeWatcher { [weak self] in
+                guard let self, self.isShowing, let panel = self.panel else { return }
+                FullScreenWindows.show(panel)
+            }
+        }
         autoClose?.cancel()
         autoClose = Task { [weak self] in
             try? await Task.sleep(for: Self.visibleFor)

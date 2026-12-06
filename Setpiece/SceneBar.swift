@@ -32,6 +32,8 @@ final class SceneBarPanel: NSPanel {
     private let dockOffer = DockOfferController()
     /// The mini-map shown above a hovered scene tab (`SceneBarPreview.swift`).
     private let preview: SceneBarPreviewController
+    /// Re-places the bar on Space changes (see `init`).
+    private var spaceWatch: SpaceChangeWatcher?
 
     init(model: AppModel) {
         self.model = model
@@ -70,6 +72,8 @@ final class SceneBarPanel: NSPanel {
                 MainActor.assumeIsolated { self?.followPointer() }
             }
         }
+        // Entering or leaving a full-screen app switches Space: hide or bring back the bar.
+        spaceWatch = SpaceChangeWatcher { [weak self] in self?.reposition() }
         track()
         // App badges: the Dock doesn't announce changes, so read it while the bar shows.
         model.refreshBadges()
@@ -107,8 +111,10 @@ final class SceneBarPanel: NSPanel {
         _ = model.runningBundleIDs
         let choice = AppSettings.shared.sceneBarDisplay
         watchPointer(choice == .pointer)
+        // Out of the way of a full-screen app on its display, as the Dock is.
         guard model.trusted, !model.store.scenes.isEmpty, let host = contentView,
-              let placed = SceneBarScreen.current(choice) else {
+              let placed = SceneBarScreen.current(choice),
+              !FullScreenWindows.cover(placed.screen) else {
             orderOut(nil)
             dockOffer.barHidden()
             preview.barChanged(sceneChanged: false, visible: false)

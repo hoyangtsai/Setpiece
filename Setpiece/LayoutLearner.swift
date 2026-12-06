@@ -1,7 +1,7 @@
 import AppKit
 import OSLog
 
-private let log = Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "learn")
+private let log = Logger(subsystem: "dev.setpiece.Setpiece", category: "learn")
 
 // MARK: Learning layouts
 

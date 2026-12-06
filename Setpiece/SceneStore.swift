@@ -29,9 +29,7 @@ final class SceneStore {
         temporary: URL.temporaryDirectory,
         runID: UUID().uuidString)
 
-    /// The folder keeps the app's old name (LayoutKeeper) so scenes saved before the
-    /// rename to Setpiece are still found.
-    /// ~/Library/Application Support/LayoutKeeper, except when the app is only hosting
+    /// ~/Library/Application Support/Setpiece, except when the app is only hosting
     /// the unit tests (`OnboardingPolicy.isTestHost`): then a new folder in the
     /// temporary directory for this run, so a test run starts with no scenes and never
     /// reads or writes your real ones.
@@ -40,7 +38,7 @@ final class SceneStore {
         if OnboardingPolicy.isTestHost(environment) {
             return temporary.appending(path: "Setpiece-TestHost-\(runID)", directoryHint: .isDirectory)
         }
-        return applicationSupport.appending(path: "LayoutKeeper", directoryHint: .isDirectory)
+        return applicationSupport.appending(path: "Setpiece", directoryHint: .isDirectory)
     }
 
     func upsert(_ scene: SavedScene) {
@@ -67,7 +65,7 @@ final class SceneStore {
             // Keep the unreadable file instead of overwriting it on the next save.
             let backup = url.deletingPathExtension().appendingPathExtension("unreadable.json")
             try? FileManager.default.moveItem(at: url, to: backup)
-            Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "store")
+            Logger(subsystem: "dev.setpiece.Setpiece", category: "store")
                 .error("store unreadable, moved to \(backup.path, privacy: .public): \(error)")
         }
     }
@@ -89,7 +87,7 @@ final class SceneStore {
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
             try encoder.encode(scenes).write(to: url, options: .atomic)
         } catch {
-            Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "store")
+            Logger(subsystem: "dev.setpiece.Setpiece", category: "store")
                 .error("save failed: \(error)")
         }
     }

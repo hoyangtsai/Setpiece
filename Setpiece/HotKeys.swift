@@ -125,7 +125,7 @@ final class HotKeys {
         let installed = InstallEventHandler(GetEventDispatcherTarget(), hotKeyHandler, 1, &spec,
                                             Unmanaged.passUnretained(self).toOpaque(), &handler)
         if installed != noErr {
-            Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "hotkeys")
+            Logger(subsystem: "dev.setpiece.Setpiece", category: "hotkeys")
                 .error("InstallEventHandler failed: \(installed)")
         }
         var failed: [ShortcutTarget] = []

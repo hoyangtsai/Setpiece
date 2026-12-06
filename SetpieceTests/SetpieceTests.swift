@@ -13,7 +13,7 @@ import Testing
 /// run. A fixed name reuses the same file each run, and tests running in parallel
 /// still never share one (no test runs twice at once: none is parameterized).
 struct ThrowawayDefaults {
-    static let prefix = "dev.layoutkeeper.tests."
+    static let prefix = "dev.setpiece.tests."
 
     let name: String
     let defaults: UserDefaults
@@ -25,7 +25,7 @@ struct ThrowawayDefaults {
         defaults.removePersistentDomain(forName: name)
     }
 
-    /// "dev.layoutkeeper.tests.SettingsTests.settingsDefaultsAndStorage".
+    /// "dev.setpiece.tests.SettingsTests.settingsDefaultsAndStorage".
     static func name(owner: Any.Type, test: String) -> String {
         let function = test.split(separator: "(").first.map(String.init) ?? test
         let raw = "\(String(describing: owner)).\(function)"
@@ -174,9 +174,9 @@ struct HidePolicyTests {
     @Test func hidesOnlyRegularVisibleAppsOutsideTheScene() {
         let running = [app("com.apple.dt.Xcode"), app("com.apple.Safari"), app("com.hnc.Discord"),
                        app("com.apple.Music", hidden: true), app("com.example.agent", regular: false),
-                       app("dev.layoutkeeper.LayoutKeeper")]
+                       app("dev.setpiece.Setpiece")]
         let hide = HidePolicy.bundleIDsToHide(running: running, scene: ["com.apple.dt.Xcode", "com.apple.Safari"],
-                                              own: "dev.layoutkeeper.LayoutKeeper")
+                                              own: "dev.setpiece.Setpiece")
         #expect(hide == ["com.hnc.Discord"])
     }
 
@@ -256,10 +256,10 @@ struct CreatingScenesTests {
             running("com.apple.Safari", "Safari"),
             running("md.obsidian", "Obsidian"),
             running("com.apple.dock", "Dock", regular: false),
-            running("dev.layoutkeeper.LayoutKeeper", "Setpiece"),
+            running("dev.setpiece.Setpiece", "Setpiece"),
             running("com.figma.Desktop", "Figma"),
             running("md.obsidian", "Obsidian"),          // a second copy running
-        ], own: "dev.layoutkeeper.LayoutKeeper")
+        ], own: "dev.setpiece.Setpiece")
         #expect(choices.map(\.name) == ["Figma", "Obsidian", "Safari"])
     }
 
@@ -371,7 +371,7 @@ struct CreatingScenesTests {
 
 @Suite("Adding apps by name")
 struct AddingAppsByNameTests {
-    private let own = "dev.layoutkeeper.LayoutKeeper"
+    private let own = "dev.setpiece.Setpiece"
 
     private func app(_ id: String, _ name: String, running: Bool = false) -> AppSearch.App {
         AppSearch.App(bundleID: id, name: name, isRunning: running)
@@ -820,11 +820,11 @@ struct AddAppTests {
             running("com.apple.Safari", "Safari"),
             running("md.obsidian", "Obsidian"),
             running("com.apple.dock", "Dock", regular: false),
-            running("dev.layoutkeeper", "Setpiece"),
+            running("dev.setpiece", "Setpiece"),
             running("com.figma.Desktop", "figma"),
             running("md.obsidian", "Obsidian"),          // a second copy running
             running("com.example.noname", ""),
-        ], scene: ["com.apple.Safari"], own: "dev.layoutkeeper")
+        ], scene: ["com.apple.Safari"], own: "dev.setpiece")
         #expect(choices.map(\.bundleID) == ["com.example.noname", "com.figma.Desktop", "md.obsidian"])
         #expect(choices.first?.name == "com.example.noname")   // no name: the bundle ID shows
     }
@@ -1196,6 +1196,32 @@ struct SceneBarMotionTests {
         #expect(SceneBarMotion.smallScale <= 0.15)   // the Dock's icon shrinks to a sliver, not to 30 %
         // The Dock's slide doesn't overshoot: an ease-in-out, not a bouncy spring.
         #expect(SceneBarMotion.animation(reduceMotion: false) == .easeInOut(duration: SceneBarMotion.duration))
+    }
+}
+
+@Suite("Scene bar over full-screen apps")
+struct FullScreenWindowsTests {
+    // Window-server coordinates (top-left origin): a 1800×1169 display with a 39 pt
+    // menu bar, and a second display to its right.
+    private let display = CGRect(x: 0, y: 0, width: 1800, height: 1169)
+    private let right = CGRect(x: 1800, y: 0, width: 2560, height: 1440)
+
+    @Test func fullScreenWindowSpansWithOrWithoutTheMenuBarStrip() {
+        #expect(FullScreenWindows.spans(CGRect(x: 0, y: 39, width: 1800, height: 1130), display: display))
+        #expect(FullScreenWindows.spans(CGRect(x: 0, y: 0, width: 1800, height: 1169), display: display))
+    }
+
+    @Test func ordinaryWindowsDoNotSpan() {
+        // Narrower, stopping above the Dock, or only a strip along the bottom.
+        #expect(!FullScreenWindows.spans(CGRect(x: 104, y: 39, width: 1588, height: 1056), display: display))
+        #expect(!FullScreenWindows.spans(CGRect(x: 0, y: 39, width: 1800, height: 1050), display: display))
+        #expect(!FullScreenWindows.spans(CGRect(x: 0, y: 1100, width: 1800, height: 69), display: display))
+    }
+
+    @Test func spanningIsPerDisplay() {
+        let fullOnRight = CGRect(x: 1800, y: 25, width: 2560, height: 1415)
+        #expect(FullScreenWindows.spans(fullOnRight, display: right))
+        #expect(!FullScreenWindows.spans(fullOnRight, display: display))
     }
 }
 
@@ -1695,12 +1721,12 @@ struct SleepTests {
                            .init(bundleID: "com.apple.Notes", isRegular: true, isHidden: true),
                            .init(bundleID: "com.apple.Notes", isRegular: true, isHidden: false),     // second instance
                            .init(bundleID: "com.example.agent", isRegular: false, isHidden: false),
-                           .init(bundleID: "dev.layoutkeeper.LayoutKeeper", isRegular: true, isHidden: false)]
+                           .init(bundleID: "dev.setpiece.Setpiece", isRegular: true, isHidden: false)]
 
     @Test func quitsTheScenesOpenRegularAppsOnce() {
         let quit = SleepPolicy.appsToQuit(
-            scene: ["com.apple.Safari", "com.apple.Notes", "com.example.agent", "dev.layoutkeeper.LayoutKeeper", "com.apple.Mail"],
-            running: running, activeSceneApps: [], sleepingActiveScene: false, own: "dev.layoutkeeper.LayoutKeeper")
+            scene: ["com.apple.Safari", "com.apple.Notes", "com.example.agent", "dev.setpiece.Setpiece", "com.apple.Mail"],
+            running: running, activeSceneApps: [], sleepingActiveScene: false, own: "dev.setpiece.Setpiece")
         // Hidden apps quit too; background agents, Setpiece and apps that aren't open don't.
         #expect(quit == ["com.apple.Safari", "com.apple.Notes"])
     }
@@ -2646,9 +2672,9 @@ struct HoldNotificationTests {
         #expect(HoldPolicy.scenesToHold(for: "com.apple.Music", active: nil, scenes: [work, home], own: nil).isEmpty)
         #expect(HoldPolicy.scenesToHold(for: "com.apple.Music", active: UUID(), scenes: [work, home], own: nil).isEmpty)
         // Setpiece's own: through.
-        let own = scene("Own", apps: ["dev.layoutkeeper.LayoutKeeper"])
-        #expect(HoldPolicy.scenesToHold(for: "dev.layoutkeeper.LayoutKeeper", active: work.id, scenes: [work, own],
-                                        own: "dev.layoutkeeper.LayoutKeeper").isEmpty)
+        let own = scene("Own", apps: ["dev.setpiece.Setpiece"])
+        #expect(HoldPolicy.scenesToHold(for: "dev.setpiece.Setpiece", active: work.id, scenes: [work, own],
+                                        own: "dev.setpiece.Setpiece").isEmpty)
     }
 
     @Test func anAppInTwoOtherScenesWaitsInBothAndShowsOnce() {
@@ -2777,7 +2803,7 @@ private final class FakeClassifier: SceneClassifier, @unchecked Sendable {
 @Suite("Scene bar add menu")
 struct SceneBarAddMenuTests {
     private let now = Date(timeIntervalSince1970: 1_000_000)
-    private let own = "dev.layoutkeeper.LayoutKeeper"
+    private let own = "dev.setpiece.Setpiece"
 
     @Test func bothWaysToMakeASceneSitAtTheBottom() {
         // New Scene first (one click to an empty scene), then New Scene with Apps….
@@ -2963,7 +2989,7 @@ struct ActivitySuggestionTests {
     private func decide(_ a: Activity, active: UUID? = nil, memory: SuggestionMemory = .init(),
                         ignore: Bool = false) -> ActivityPolicy.Decision {
         ActivityPolicy.decide(a, scenes: sceneList, activeSceneID: active, memory: memory, now: now,
-                              own: "dev.layoutkeeper.LayoutKeeper", ignoreMemory: ignore)
+                              own: "dev.setpiece.Setpiece", ignoreMemory: ignore)
     }
 
     @Test func domainsComeFromHTTPURLsWithoutWWW() {
@@ -3005,7 +3031,7 @@ struct ActivitySuggestionTests {
         let s = sceneList
         #expect(decide(.app(bundleID: "com.apple.Safari", name: "Safari"), active: s[0].id) == .skip("a browser: its sites decide"))
         #expect(decide(.app(bundleID: "com.apple.finder", name: "Finder")) == .skip("not an app Setpiece suggests"))
-        #expect(decide(.app(bundleID: "dev.layoutkeeper.LayoutKeeper", name: "Setpiece")) == .skip("not an app Setpiece suggests"))
+        #expect(decide(.app(bundleID: "dev.setpiece.Setpiece", name: "Setpiece")) == .skip("not an app Setpiece suggests"))
         #expect(ActivityPolicy.decide(figma, scenes: [], activeSceneID: nil, memory: .init(), now: now, own: nil) == .skip("no scenes yet"))
     }
 
@@ -3853,12 +3879,12 @@ struct SettingsTests {
             .init(bundleID: "com.hnc.Discord", name: "discord", isRegular: true),
             .init(bundleID: "com.apple.Music", name: "Music", isRegular: true),
             .init(bundleID: "com.apple.Safari", name: "Safari", isRegular: true),
-            .init(bundleID: "dev.layoutkeeper.LayoutKeeper", name: "Setpiece", isRegular: true),
+            .init(bundleID: "dev.setpiece.Setpiece", name: "Setpiece", isRegular: true),
             .init(bundleID: "com.example.agent", name: "Agent", isRegular: false),
             .init(bundleID: "com.apple.Safari", name: "Safari", isRegular: true),
         ]
         let addable = NeverHiddenPolicy.addable(running: running, listed: ["com.apple.Music"],
-                                                own: "dev.layoutkeeper.LayoutKeeper")
+                                                own: "dev.setpiece.Setpiece")
         #expect(addable.map(\.bundleID) == ["com.hnc.Discord", "com.apple.Safari"])
     }
 
@@ -3878,7 +3904,7 @@ struct SettingsTests {
 @Suite("Exit policy")
 @MainActor
 struct ExitPolicyTests {
-    private let own = "dev.layoutkeeper.LayoutKeeper"
+    private let own = "dev.setpiece.Setpiece"
     private let finder = "com.apple.finder"
     private func app(_ id: String, regular: Bool = true, hidden: Bool = false) -> HidePolicy.RunningApp {
         .init(bundleID: id, isRegular: regular, isHidden: hidden)
@@ -5251,7 +5277,7 @@ struct ThrowawayDefaultsTests {
         // The same test gets the same name every run, so its file is reused rather
         // than a new one left behind per run (as random names did).
         let name = ThrowawayDefaults.name(owner: SettingsTests.self, test: "settingsDefaultsAndStorage()")
-        #expect(name == "dev.layoutkeeper.tests.SettingsTests.settingsDefaultsAndStorage")
+        #expect(name == "dev.setpiece.tests.SettingsTests.settingsDefaultsAndStorage")
         #expect(ThrowawayDefaults.name(owner: SettingsTests.self, test: "settingsDefaultsAndStorage()") == name)
         #expect(name != Bundle.main.bundleIdentifier && name != AppDefaults.testHostSuite)
     }
@@ -5283,9 +5309,9 @@ struct ThrowawayDefaultsTests {
     @Test func aFunctionNameBecomesASafeDomainName() {
         // `#function` is "name()" or "name(_:)"; only the name, and only letters, digits and dots.
         #expect(ThrowawayDefaults.name(owner: SettingsTests.self, test: "withSettings(test:_:)")
-                == "dev.layoutkeeper.tests.SettingsTests.withSettings")
+                == "dev.setpiece.tests.SettingsTests.withSettings")
         #expect(ThrowawayDefaults.name(owner: SettingsTests.self, test: "a b-c")
-                == "dev.layoutkeeper.tests.SettingsTests.a_b_c")
+                == "dev.setpiece.tests.SettingsTests.a_b_c")
     }
 }
 
@@ -5304,7 +5330,7 @@ struct TestHostDefaultsTests {
         for key in ["XCTestBundlePath", "XCTestSessionIdentifier"] {
             #expect(AppDefaults.suiteName(environment: [key: "x"]) == AppDefaults.testHostSuite)
         }
-        // Not the app's own domain, so `defaults read dev.layoutkeeper.LayoutKeeper` is untouched.
+        // Not the app's own domain, so `defaults read dev.setpiece.Setpiece` is untouched.
         #expect(AppDefaults.testHostSuite != Bundle.main.bundleIdentifier)
     }
 
@@ -5350,7 +5376,7 @@ struct TestHostDataFolderTests {
     @Test func theAppKeepsItsFilesInApplicationSupport() {
         let folder = SceneStore.dataDirectory(environment: [:], applicationSupport: support,
                                               temporary: temporary, runID: "A")
-        #expect(folder.path == "/Users/me/Library/Application Support/LayoutKeeper")
+        #expect(folder.path == "/Users/me/Library/Application Support/Setpiece")
     }
 
     @Test func hostingTheTestsUsesAFreshFolderInTemporaryItems() {

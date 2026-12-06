@@ -38,6 +38,21 @@ enum WindowServer {
         }
     }
 
+    /// On-screen normal-layer windows with the PID that owns each, front to back.
+    static func onScreenWindowsByOwner() -> [(pid: pid_t, window: ServerWindow)] {
+        guard let rows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements],
+                                                    kCGNullWindowID) as? [[String: Any]] else { return [] }
+        return rows.compactMap { row in
+            guard (row[kCGWindowLayer as String] as? Int) == 0,
+                  let pid = row[kCGWindowOwnerPID as String] as? Int32,
+                  let number = row[kCGWindowNumber as String] as? UInt32,
+                  let dict = row[kCGWindowBounds as String] as? NSDictionary,
+                  let bounds = CGRect(dictionaryRepresentation: dict as CFDictionary)
+            else { return nil }
+            return (pid, ServerWindow(number: number, bounds: bounds))
+        }
+    }
+
     /// Window numbers of on-screen normal-layer windows, front to back.
     static func frontToBackWindowNumbers() -> [CGWindowID] {
         guard let rows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements],

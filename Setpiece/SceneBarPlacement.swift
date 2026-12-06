@@ -85,6 +85,87 @@ enum SceneBarScreen {
     }
 }
 
+// MARK: Full-screen apps
+
+/// Whether an app is showing full screen on a display, so the bar can step aside as the
+/// Dock does. Setting the panel's collection behavior isn't enough: macOS still shows a
+/// background app's `.canJoinAllSpaces` panel above the Dock on a full-screen Space.
+enum FullScreenWindows {
+    /// Whether a window (window-server coordinates, top-left origin) is shaped like a
+    /// full-screen window on `display`: edge to edge across it and down to its bottom.
+    /// The top is left free, since the menu bar strip may or may not be included.
+    /// A window filled to the screen with the Dock hidden looks the same, which is why
+    /// `cover` also asks Accessibility. Pure.
+    static func spans(_ window: CGRect, display: CGRect, tolerance t: CGFloat = 2) -> Bool {
+        abs(window.minX - display.minX) <= t && abs(window.width - display.width) <= t
+            && abs(window.maxY - display.maxY) <= t && window.minY < display.midY
+    }
+
+    /// Whether a full-screen window is showing on `screen` right now: an on-screen window
+    /// spans the display, and its app reports a full-screen window with that same frame
+    /// (Accessibility only lists the windows on the current Space). Needs the
+    /// Accessibility grant; without it, false.
+    @MainActor
+    static func cover(_ screen: NSScreen) -> Bool {
+        guard AX.isTrusted,
+              let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber
+        else { return false }
+        let display = CGDisplayBounds(CGDirectDisplayID(number.uint32Value))
+        let spanning = WindowServer.onScreenWindowsByOwner().filter { spans($0.window.bounds, display: display) }
+        let byOwner = Dictionary(grouping: spanning, by: \.pid)
+        for (pid, rows) in byOwner where pid != getpid() {
+            let full = AX.application(pid).windows.filter(\.isFullScreen).compactMap(\.frame)
+            if full.contains(where: { f in rows.contains { WindowServer.close($0.window.bounds, f) } }) {
+                return true
+            }
+        }
+        return false
+    }
+
+    /// Brings `panel` forward, unless a full-screen app covers the display it's on: then
+    /// hides it. Panels that should step aside for full-screen apps show through this.
+    @MainActor
+    static func show(_ panel: NSWindow) {
+        let frame = panel.frame
+        func overlap(_ screen: NSScreen) -> CGFloat {
+            let r = screen.frame.intersection(frame)
+            return r.isNull ? 0 : r.width * r.height
+        }
+        if let screen = NSScreen.screens.max(by: { overlap($0) < overlap($1) }), overlap(screen) > 0,
+           cover(screen) {
+            panel.orderOut(nil)
+        } else {
+            panel.orderFrontRegardless()
+        }
+    }
+}
+
+/// Calls `action` whenever the active Space changes, as it does on entering or leaving
+/// a full-screen app, and once more after the switch has settled, in case its windows
+/// were still moving. Keep it as long as the action should run.
+@MainActor
+final class SpaceChangeWatcher {
+    static let settleTime: Duration = .milliseconds(600)
+    private var recheck: Task<Void, Never>?
+
+    init(_ action: @escaping @MainActor () -> Void) {
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                action()
+                self.recheck?.cancel()
+                self.recheck = Task { @MainActor in
+                    try? await Task.sleep(for: Self.settleTime)
+                    guard !Task.isCancelled else { return }
+                    action()
+                }
+            }
+        }
+    }
+}
+
 // MARK: Dock auto-hide
 
 /// The macOS Dock's position and auto-hide, as `defaults read com.apple.dock` shows them.
@@ -179,6 +260,8 @@ final class DockOfferController {
             // The Dock was hidden some other way, or the bar moved off its display.
             guard screen.visibleFrame.minY - screen.frame.minY > 4 else { return close() }
             panel.setFrame(Self.cardFrame(size: panel.frame.size, above: barFrame), display: true)
+            // Back with the bar, if it stepped aside for a full-screen app.
+            panel.orderFrontRegardless()
             return
         }
         guard enabled, !shownThisLaunch, !settings.dockOfferDeclined,
@@ -190,9 +273,10 @@ final class DockOfferController {
         show(above: barFrame)
     }
 
-    /// The bar went away: so does the card.
+    /// The bar went away (say, for a full-screen app): the card hides with it, and comes
+    /// back with it in `barPlaced`, since it's only offered once per launch.
     func barHidden() {
-        close()
+        panel?.orderOut(nil)
     }
 
     private func show(above barFrame: CGRect) {

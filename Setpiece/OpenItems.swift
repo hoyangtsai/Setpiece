@@ -1,7 +1,7 @@
 import AppKit
 import OSLog
 
-private let openItemsLog = Logger(subsystem: "dev.layoutkeeper.LayoutKeeper", category: "openitems")
+private let openItemsLog = Logger(subsystem: "dev.setpiece.Setpiece", category: "openitems")
 
 /// What a restore did with a scene's open items, for last-run.json.
 struct OpenItemsRun: Codable, Equatable, Sendable {
