@@ -41,7 +41,7 @@ uses the one with the highest build number (`CFBundleVersion` in `project.yml`).
 
 Publishing it runs [`homebrew-tap.yml`](../.github/workflows/homebrew-tap.yml), which
 sets the new version and sha256 in `Casks/setpiece.rb` in
-[hoyangtsai/homebrew-app](https://github.com/hoyangtsai/homebrew-app) and pushes it.
+[hoyangtsai/homebrew-tap](https://github.com/hoyangtsai/homebrew-tap) and pushes it.
 It needs a `TAP_TOKEN` Actions secret: a token that can push to that repository.
 Pre-releases are skipped; run the workflow by hand with a tag to redo one.
 

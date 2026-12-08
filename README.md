@@ -37,7 +37,7 @@ tabs and Finder folders, and hides everything else.
 Install with [Homebrew](https://brew.sh) (Apple silicon Macs):
 
 ```sh
-brew install --cask hoyangtsai/app/setpiece
+brew install --cask hoyangtsai/tap/setpiece
 ```
 
 Or download `Setpiece-<version>.zip` from the
